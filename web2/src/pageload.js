@@ -52,8 +52,11 @@
     if (isDevelopment) {
       return tryLoadUrl(file.localPath, file.size, 0, 0);
     } else {
-      return tryLoadUrl(file.cdnPath, file.size, 0, 0).catch(() =>
-        tryLoadUrl(file.localPath, file.size, 0, 5)
+      // Prefer the copy embedded in the firmware, so the page always matches
+      // the firmware it's served from. The CDN only carries upstream builds,
+      // so it's just a fallback.
+      return tryLoadUrl(file.localPath, file.size, 0, 2).catch(() =>
+        tryLoadUrl(file.cdnPath, file.size, 0, 0)
       );
     }
   }
