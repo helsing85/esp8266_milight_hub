@@ -68,6 +68,20 @@ A full settings backup is in `backups/` (that folder is local only, excluded fro
 5. After uploading, check `http://<hub-ip>/about` (or Settings → System in the web UI)
    for the version and the radio health counters.
 
+### Upload without USB (board in the server cabinet)
+
+The hub lives in the server cabinet without a USB connection, so the PlatformIO
+**Upload** task can't reach it. Use the web UI instead:
+
+1. In VS Code run **Project Tasks → nodemcuv2 → General → Build**.
+2. Open the hub's web UI → **Settings → System → Firmware**.
+3. Choose `.pio/build/nodemcuv2/firmware.bin` and upload it. The hub flashes itself
+   and reboots; settings are kept.
+4. Check the new version under Settings → System → System Information.
+
+Only upload a `firmware.bin` built for `nodemcuv2`. If an upload goes wrong and the hub
+doesn't come back, take it out of the cabinet and flash it over USB as above.
+
 Build notes:
 
 * Every build first rebuilds the web UI (`web2/`, needs `npm`) and regenerates
