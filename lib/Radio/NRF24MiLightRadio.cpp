@@ -39,6 +39,10 @@ RadioHealth NRF24MiLightRadio::checkHealth() {
   return _pl1167.checkHealth();
 }
 
+RadioHealthSnapshot NRF24MiLightRadio::lastHealthSnapshot() {
+  return _pl1167.lastHealthSnapshot();
+}
+
 int NRF24MiLightRadio::configure() {
   int retval = _pl1167.setSyncword(_config.syncwordBytes, MiLightRadioConfig::SYNCWORD_LENGTH);
   if (retval < 0) {

@@ -28,6 +28,7 @@ class NRF24MiLightRadio : public MiLightRadio {
 
     int begin();
     RadioHealth checkHealth();
+    RadioHealthSnapshot lastHealthSnapshot();
     bool available();
     int read(uint8_t frame[], size_t &frame_length);
     int dupesReceived();

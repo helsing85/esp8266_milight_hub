@@ -237,8 +237,20 @@ void MiLightHttpServer::handleAbout(RequestContext& request) {
     radioHealth[F("problems")] = health.problems;
     radioHealth[F("reinit_failures")] = health.reinitFailures;
     radioHealth[F("last_problem")] = radioHealthName(health.lastProblem);
+    radioHealth[F("chip_unresponsive")] = health.chipUnresponsive;
+    radioHealth[F("config_lost")] = health.configLost;
+    radioHealth[F("tx_timeouts")] = health.txTimeouts;
     if (health.problems > 0) {
       radioHealth[F("last_problem_ago_s")] = (millis() - health.lastProblemAt) / 1000;
+
+      // Raw values the check read back; power-on defaults of a reset nRF24
+      // are data_rate=1 (2 Mbps), crc>0 and pa=3 (MAX).
+      const RadioHealthSnapshot& snap = health.lastProblemSnapshot;
+      JsonObject seen = radioHealth.createNestedObject("last_problem_read");
+      seen[F("chip_connected")] = snap.chipConnected;
+      seen[F("data_rate")] = snap.dataRate;
+      seen[F("crc")] = snap.crcLength;
+      seen[F("pa")] = snap.paLevel;
     }
   }
 }

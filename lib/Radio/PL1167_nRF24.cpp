@@ -40,18 +40,24 @@ int PL1167_nRF24::open() {
 RadioHealth PL1167_nRF24::checkHealth() {
   // SETUP_AW only ever holds 1..3. A dead or disconnected chip reads back as
   // 0x00 or 0xFF.
-  if (!_radio.isChipConnected()) {
+  _healthSnapshot = RadioHealthSnapshot();
+  _healthSnapshot.chipConnected = _radio.isChipConnected();
+  if (!_healthSnapshot.chipConnected) {
     return RadioHealth::CHIP_UNRESPONSIVE;
   }
+
+  _healthSnapshot.dataRate = _radio.getDataRate();
+  _healthSnapshot.crcLength = _radio.getCRCLength();
+  _healthSnapshot.paLevel = _radio.getPALevel();
 
   // open() sets 1 Mbps, no auto-ack, no CRC and the configured PA level.
   // After a brownout/reset the chip comes back with 2 Mbps, auto-ack and CRC
   // enabled and max PA. These registers are only written by open(), so they
   // stay wrong until the radio is re-initialized.
   // (getCRCLength() reports enabled if CRC *or* auto-ack is on.)
-  if (_radio.getDataRate() != RF24_1MBPS
-      || _radio.getCRCLength() != RF24_CRC_DISABLED
-      || _radio.getPALevel() != _paLevel) {
+  if (_healthSnapshot.dataRate != RF24_1MBPS
+      || _healthSnapshot.crcLength != RF24_CRC_DISABLED
+      || _healthSnapshot.paLevel != _paLevel) {
     return RadioHealth::CONFIG_LOST;
   }
 

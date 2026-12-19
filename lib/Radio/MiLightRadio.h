@@ -20,6 +20,7 @@ class MiLightRadio {
     // configuration set by begin()/configure(). Radios that can't check
     // themselves always report OK.
     virtual RadioHealth checkHealth() { return RadioHealth::OK; }
+    virtual RadioHealthSnapshot lastHealthSnapshot() { return RadioHealthSnapshot(); }
 
     virtual int begin() = 0;
     virtual bool available() = 0;

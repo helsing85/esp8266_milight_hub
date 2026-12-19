@@ -27,6 +27,12 @@ public:
     uint32_t reinitFailures = 0;
     RadioHealth lastProblem = RadioHealth::OK;
     unsigned long lastProblemAt = 0;
+    // Per-cause counters
+    uint32_t chipUnresponsive = 0;
+    uint32_t configLost = 0;
+    uint32_t txTimeouts = 0;
+    // Register values read back when the last problem was detected
+    RadioHealthSnapshot lastProblemSnapshot;
   };
 
   // Checks that the current radio still has the configuration we gave it

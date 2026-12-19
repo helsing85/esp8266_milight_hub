@@ -88,10 +88,19 @@ RadioHealth RadioSwitchboard::ensureHealthy() {
   healthStats.problems++;
   healthStats.lastProblem = health;
   healthStats.lastProblemAt = millis();
+  healthStats.lastProblemSnapshot = currentRadio->lastHealthSnapshot();
+  switch (health) {
+    case RadioHealth::CHIP_UNRESPONSIVE: healthStats.chipUnresponsive++; break;
+    case RadioHealth::CONFIG_LOST:       healthStats.configLost++; break;
+    case RadioHealth::TX_TIMEOUT:        healthStats.txTimeouts++; break;
+    default: break;
+  }
 
+  const RadioHealthSnapshot& snap = healthStats.lastProblemSnapshot;
   Serial.printf_P(
-    PSTR("Radio health check failed (%s), re-initializing radio (problem #%u)\n"),
+    PSTR("Radio health check failed (%s: connected=%d rate=%u crc=%u pa=%u), re-initializing radio (problem #%u)\n"),
     radioHealthName(health),
+    snap.chipConnected, snap.dataRate, snap.crcLength, snap.paLevel,
     healthStats.problems
   );
 
