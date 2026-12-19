@@ -7,12 +7,19 @@
 #endif
 
 #include <MiLightRadioConfig.h>
+#include <RadioHealth.h>
 
 #ifndef _MILIGHT_RADIO_H_
 #define _MILIGHT_RADIO_H_
 
 class MiLightRadio {
   public:
+    virtual ~MiLightRadio() { }
+
+    // Read back the radio's state and report whether it still matches the
+    // configuration set by begin()/configure(). Radios that can't check
+    // themselves always report OK.
+    virtual RadioHealth checkHealth() { return RadioHealth::OK; }
 
     virtual int begin() = 0;
     virtual bool available() = 0;

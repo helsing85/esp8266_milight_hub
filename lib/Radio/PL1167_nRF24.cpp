@@ -16,8 +16,9 @@
 
 static uint16_t calc_crc(uint8_t *data, size_t data_length);
 
-PL1167_nRF24::PL1167_nRF24(RF24 &radio)
-  : _radio(radio)
+PL1167_nRF24::PL1167_nRF24(RF24 &radio, uint8_t paLevel)
+  : _radio(radio),
+    _paLevel(paLevel)
 { }
 
 int PL1167_nRF24::open() {
@@ -25,11 +26,41 @@ int PL1167_nRF24::open() {
   _radio.setAutoAck(false);
   _radio.setDataRate(RF24_1MBPS);
   _radio.disableCRC();
+  // Must be applied after begin(): SPI isn't set up before that, so setting
+  // it any earlier silently does nothing and the chip stays at its default.
+  _radio.setPALevel(_paLevel);
+  _radio.failureDetected = false;
 
   _syncwordLength = MiLightRadioConfig::SYNCWORD_LENGTH;
   _radio.setAddressWidth(_syncwordLength);
 
   return recalc_parameters();
+}
+
+RadioHealth PL1167_nRF24::checkHealth() {
+  // SETUP_AW only ever holds 1..3. A dead or disconnected chip reads back as
+  // 0x00 or 0xFF.
+  if (!_radio.isChipConnected()) {
+    return RadioHealth::CHIP_UNRESPONSIVE;
+  }
+
+  // open() sets 1 Mbps, no auto-ack, no CRC and the configured PA level.
+  // After a brownout/reset the chip comes back with 2 Mbps, auto-ack and CRC
+  // enabled and max PA. These registers are only written by open(), so they
+  // stay wrong until the radio is re-initialized.
+  // (getCRCLength() reports enabled if CRC *or* auto-ack is on.)
+  if (_radio.getDataRate() != RF24_1MBPS
+      || _radio.getCRCLength() != RF24_CRC_DISABLED
+      || _radio.getPALevel() != _paLevel) {
+    return RadioHealth::CONFIG_LOST;
+  }
+
+  if (_radio.failureDetected) {
+    _radio.failureDetected = false;
+    return RadioHealth::TX_TIMEOUT;
+  }
+
+  return RadioHealth::OK;
 }
 
 int PL1167_nRF24::recalc_parameters() {

@@ -21,7 +21,23 @@ public:
   void write(uint8_t* packet, size_t length);
   size_t read(uint8_t* packet);
 
+  struct HealthStats {
+    uint32_t checks = 0;
+    uint32_t problems = 0;
+    uint32_t reinitFailures = 0;
+    RadioHealth lastProblem = RadioHealth::OK;
+    unsigned long lastProblemAt = 0;
+  };
+
+  // Checks that the current radio still has the configuration we gave it
+  // and re-initializes it if not. Returns what the check found (before any
+  // re-initialization).
+  RadioHealth ensureHealthy();
+  const HealthStats& getHealthStats() const;
+
 private:
+  HealthStats healthStats;
+
   std::vector<std::shared_ptr<MiLightRadio>> radios;
   std::shared_ptr<MiLightRadio> currentRadio;
 };

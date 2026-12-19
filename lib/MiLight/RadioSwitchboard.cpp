@@ -72,3 +72,41 @@ bool RadioSwitchboard::available() {
 
   return currentRadio->available();
 }
+
+RadioHealth RadioSwitchboard::ensureHealthy() {
+  if (currentRadio == nullptr) {
+    return RadioHealth::OK;
+  }
+
+  healthStats.checks++;
+  RadioHealth health = currentRadio->checkHealth();
+
+  if (health == RadioHealth::OK) {
+    return health;
+  }
+
+  healthStats.problems++;
+  healthStats.lastProblem = health;
+  healthStats.lastProblemAt = millis();
+
+  Serial.printf_P(
+    PSTR("Radio health check failed (%s), re-initializing radio (problem #%u)\n"),
+    radioHealthName(health),
+    healthStats.problems
+  );
+
+  // begin() re-runs the full chip setup and applies this radio's config
+  currentRadio->begin();
+
+  RadioHealth after = currentRadio->checkHealth();
+  if (after != RadioHealth::OK) {
+    healthStats.reinitFailures++;
+    Serial.printf_P(PSTR("Radio still unhealthy after re-init (%s)\n"), radioHealthName(after));
+  }
+
+  return health;
+}
+
+const RadioSwitchboard::HealthStats& RadioSwitchboard::getHealthStats() const {
+  return healthStats;
+}

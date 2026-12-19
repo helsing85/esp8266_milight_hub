@@ -22,10 +22,12 @@ class NRF24MiLightRadio : public MiLightRadio {
       RF24& rf, 
       const MiLightRadioConfig& config, 
       const std::vector<RF24Channel>& channels, 
-      RF24Channel listenChannel
+      RF24Channel listenChannel,
+      uint8_t paLevel = RF24_PA_MAX
     );
 
     int begin();
+    RadioHealth checkHealth();
     bool available();
     int read(uint8_t frame[], size_t &frame_length);
     int dupesReceived();

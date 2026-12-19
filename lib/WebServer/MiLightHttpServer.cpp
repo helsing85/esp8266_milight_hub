@@ -227,6 +227,20 @@ void MiLightHttpServer::handleAbout(RequestContext& request) {
   JsonObject queueStats = request.response.json.createNestedObject("queue_stats");
   queueStats[F("length")] = packetSender->queueLength();
   queueStats[F("dropped_packets")] = packetSender->droppedPackets();
+
+  request.response.json[F("uptime_s")] = millis() / 1000;
+
+  if (radios != nullptr) {
+    const RadioSwitchboard::HealthStats& health = radios->getHealthStats();
+    JsonObject radioHealth = request.response.json.createNestedObject("radio_health");
+    radioHealth[F("checks")] = health.checks;
+    radioHealth[F("problems")] = health.problems;
+    radioHealth[F("reinit_failures")] = health.reinitFailures;
+    radioHealth[F("last_problem")] = radioHealthName(health.lastProblem);
+    if (health.problems > 0) {
+      radioHealth[F("last_problem_ago_s")] = (millis() - health.lastProblemAt) / 1000;
+    }
+  }
 }
 
 void MiLightHttpServer::handleGetRadioConfigs(RequestContext& request) {

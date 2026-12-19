@@ -52,6 +52,13 @@ void PacketSender::nextPacket() {
 #endif
   currentPacket = queue.pop();
 
+  // Make sure the radio still has our configuration before spending a burst
+  // of repeats on this packet. If the module reset (e.g. brownout), it would
+  // otherwise transmit with the wrong data rate / auto-ack settings and the
+  // bulbs would silently ignore everything until the hub is rebooted.
+  radioSwitchboard.switchRadio(currentPacket->remoteConfig);
+  radioSwitchboard.ensureHealthy();
+
   if (currentPacket->repeatsOverride > 0) {
     packetRepeatsRemaining = currentPacket->repeatsOverride;
   } else {

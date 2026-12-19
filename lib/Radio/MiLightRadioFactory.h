@@ -41,6 +41,7 @@ protected:
   RF24 rf24;
   const std::vector<RF24Channel>& channels;
   const RF24Channel listenChannel;
+  const uint8_t paLevel;
 
 };
 

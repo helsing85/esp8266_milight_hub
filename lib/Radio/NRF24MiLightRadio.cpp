@@ -9,11 +9,12 @@ NRF24MiLightRadio::NRF24MiLightRadio(
   RF24& rf24,
   const MiLightRadioConfig& config,
   const std::vector<RF24Channel>& channels,
-  RF24Channel listenChannel
+  RF24Channel listenChannel,
+  uint8_t paLevel
 )
   : channels(channels),
     listenChannelIx(static_cast<size_t>(listenChannel)),
-    _pl1167(PL1167_nRF24(rf24)),
+    _pl1167(PL1167_nRF24(rf24, paLevel)),
     _config(config),
     _waiting(false)
 { }
@@ -32,6 +33,10 @@ int NRF24MiLightRadio::begin() {
   available();
 
   return 0;
+}
+
+RadioHealth NRF24MiLightRadio::checkHealth() {
+  return _pl1167.checkHealth();
 }
 
 int NRF24MiLightRadio::configure() {

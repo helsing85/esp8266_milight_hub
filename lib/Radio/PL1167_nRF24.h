@@ -10,6 +10,7 @@
 #endif
 
 #include "RF24.h"
+#include "RadioHealth.h"
 
 // #define DEBUG_PRINTF
 
@@ -18,8 +19,11 @@
 
 class PL1167_nRF24 {
   public:
-    PL1167_nRF24(RF24& radio);
+    PL1167_nRF24(RF24& radio, uint8_t paLevel = RF24_PA_MAX);
     int open();
+
+    // Compares the chip's registers with the configuration open() applied.
+    RadioHealth checkHealth();
 
     int setSyncword(const uint8_t syncword[], size_t syncwordLength);
     int setMaxPacketLength(uint8_t maxPacketLength);
@@ -31,6 +35,7 @@ class PL1167_nRF24 {
 
   private:
     RF24 &_radio;
+    uint8_t _paLevel;
 
     const uint8_t* _syncwordBytes = nullptr;
     uint8_t _syncwordLength = 4;

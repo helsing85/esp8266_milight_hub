@@ -535,6 +535,26 @@ void setup() {
 
 size_t i = 0;
 
+// Periodically verify the radio still has the configuration we gave it. The
+// nRF24 can reset on its own (e.g. supply dips during transmit bursts) and
+// would then keep "sending" with power-on defaults the bulbs can't hear.
+static const unsigned long RADIO_HEALTH_CHECK_INTERVAL = 5000;
+unsigned long lastRadioHealthCheck = 0;
+
+void checkRadioHealth() {
+  if (radios == nullptr || packetSender == nullptr || packetSender->isSending()) {
+    return;
+  }
+
+  unsigned long now = millis();
+  if (now - lastRadioHealthCheck < RADIO_HEALTH_CHECK_INTERVAL) {
+    return;
+  }
+  lastRadioHealthCheck = now;
+
+  radios->ensureHealthy();
+}
+
 void loop() {
   // update LED with status
   ledStatus->handle();
@@ -569,6 +589,7 @@ void loop() {
 
     stateStore->limitedFlush();
     packetSender->loop();
+    checkRadioHealth();
 
     transitions.loop();
   }

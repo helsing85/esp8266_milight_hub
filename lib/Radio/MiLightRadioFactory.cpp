@@ -28,13 +28,14 @@ NRF24Factory::NRF24Factory(
 )
 : rf24(RF24(cePin, csnPin)),
   channels(channels),
-  listenChannel(listenChannel)
-{
-  rf24.setPALevel(RF24PowerLevelHelpers::rf24ValueFromValue(rF24PowerLevel));
-}
+  listenChannel(listenChannel),
+  // The PA level is applied by PL1167_nRF24::open(), after RF24::begin().
+  // Setting it here did nothing because SPI isn't initialized yet.
+  paLevel(RF24PowerLevelHelpers::rf24ValueFromValue(rF24PowerLevel))
+{ }
 
 std::shared_ptr<MiLightRadio> NRF24Factory::create(const MiLightRadioConfig &config) {
-  return std::make_shared<NRF24MiLightRadio>(rf24, config, channels, listenChannel);
+  return std::make_shared<NRF24MiLightRadio>(rf24, config, channels, listenChannel, paLevel);
 }
 
 LT8900Factory::LT8900Factory(uint8_t csPin, uint8_t resetPin, uint8_t pktFlag)
