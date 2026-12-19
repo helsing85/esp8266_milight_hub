@@ -4,7 +4,7 @@ import { ManualControlCard } from "@/components/light/manual-control-card";
 
 export function Dashboard() {
   return (
-    <div className="flex flex-row space-x-4 items-baseline justify-center">
+    <div className="flex flex-row flex-wrap gap-x-4 gap-y-6 items-baseline justify-center">
       <LightList />
       <ManualControlCard />
     </div>

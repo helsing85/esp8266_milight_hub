@@ -167,8 +167,8 @@ export function LightList() {
   };
 
   return (
-    <div className="flex items-center justify-center mt-10">
-      <Card className="w-96">
+    <div className="flex items-center justify-center mt-10 w-full sm:w-auto">
+      <Card className="w-full sm:w-96">
         <CardHeader>
           <CardTitle>
             <div className="flex items-center">

@@ -95,7 +95,7 @@ export function ManualControlCard() {
   };
 
   return (
-    <Card className="w-96 min-h-96 flex flex-col">
+    <Card className="w-full sm:w-96 min-h-96 flex flex-col">
       <CardHeader className="flex flex-col space-y-2">
         <div className="flex justify-between items-center">
           <CardTitle className="text-lg font-medium">Manual Control</CardTitle>
