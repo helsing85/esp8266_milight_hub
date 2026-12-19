@@ -22,14 +22,14 @@
     {
       type: "stylesheet",
       cdnPath: cdnBase + "bundle.css",
-      localPath: "dist/bundle.08cd465c.css",
-      size: parseInt("8456", 10),
+      localPath: "dist/bundle.3c132217.css",
+      size: parseInt("8513", 10),
     },
     {
       type: "script",
       cdnPath: cdnBase + "bundle.js",
-      localPath: "dist/bundle.5dde584b.js",
-      size: parseInt("221594", 10),
+      localPath: "dist/bundle.4b604665.js",
+      size: parseInt("222426", 10),
     },
   ];
 
@@ -70,8 +70,11 @@
     if (isDevelopment) {
       return tryLoadUrl(file.localPath, file.size, 0, 0);
     } else {
-      return tryLoadUrl(file.cdnPath, file.size, 0, 0).catch(() =>
-        tryLoadUrl(file.localPath, file.size, 0, 5)
+      // Prefer the copy embedded in the firmware, so the page always matches
+      // the firmware it's served from. The CDN only carries upstream builds,
+      // so it's just a fallback.
+      return tryLoadUrl(file.localPath, file.size, 0, 2).catch(() =>
+        tryLoadUrl(file.cdnPath, file.size, 0, 0)
       );
     }
   }
