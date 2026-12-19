@@ -28,6 +28,8 @@ the `dev/1.13.1` branch, which is based on upstream `1.13.1` (tag `1.13.1-beta2`
   D7          | 13   | MOSI
   D6          | 12   | MISO
 
+  ![Wiring: NodeMCU v2 + nRF24L01+ with decoupling capacitor](docs/helsing-wiring.svg)
+
 * **LED:** built-in LED on GPIO 2 (D4), inverted, so the LED pin setting is `-2`.
 * **To do:** solder a 10–100 µF capacitor directly across the nRF24 VCC and GND
   pins. The 3.3 V pin of the NodeMCU sags during transmit bursts, and that can

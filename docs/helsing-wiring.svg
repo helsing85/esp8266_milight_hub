@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800" font-family="Helvetica, Arial, sans-serif">
+  <title>NodeMCU v2 + nRF24L01+ wiring with decoupling capacitor</title>
+  <rect width="1000" height="800" fill="#ffffff"/>
+
+  <text x="500" y="34" text-anchor="middle" font-size="22" font-weight="bold" fill="#1e293b">Milight hub wiring: NodeMCU v2 + nRF24L01+</text>
+  <text x="500" y="58" text-anchor="middle" font-size="14" fill="#475569">Both boards seen from the component side. The nRF24 is turned so its pin header faces the NodeMCU.</text>
+
+  <!-- ============ NodeMCU v2 ============ -->
+  <g id="nodemcu">
+    <rect x="60" y="80" width="320" height="610" rx="14" fill="#1e3a5f" stroke="#0f172a" stroke-width="2"/>
+    <!-- ESP-12 module with PCB antenna -->
+    <rect x="138" y="92" width="104" height="190" rx="4" fill="#cbd5e1" stroke="#64748b"/>
+    <rect x="138" y="92" width="104" height="55" fill="#1e293b"/>
+    <path d="M148 135 v-30 h14 v30 h14 v-30 h14 v30 h14 v-30 h14 v30 h14 v-30 h14" fill="none" stroke="#fbbf24" stroke-width="3"/>
+    <text x="190" y="200" text-anchor="middle" font-size="15" font-weight="bold" fill="#334155">ESP-12</text>
+    <text x="190" y="220" text-anchor="middle" font-size="11" fill="#334155">ESP8266, 4 MB</text>
+    <text x="190" y="120" text-anchor="middle" font-size="10" fill="#e2e8f0" dy="-22">antenna</text>
+    <!-- USB connector -->
+    <rect x="190" y="668" width="60" height="34" rx="4" fill="#94a3b8" stroke="#475569"/>
+    <text x="220" y="725" text-anchor="middle" font-size="13" fill="#334155">micro USB, 5 V in</text>
+    <text x="220" y="560" text-anchor="middle" font-size="16" font-weight="bold" fill="#e2e8f0">NodeMCU v2</text>
+
+    <!-- left pin column -->
+    <g font-size="12" fill="#e2e8f0">
+      <g fill="#cbd5e1" stroke="#475569">
+        <circle cx="80" cy="130" r="7"/><circle cx="80" cy="166" r="7"/><circle cx="80" cy="202" r="7"/>
+        <circle cx="80" cy="238" r="7"/><circle cx="80" cy="274" r="7"/><circle cx="80" cy="310" r="7"/>
+        <circle cx="80" cy="346" r="7"/><circle cx="80" cy="382" r="7"/><circle cx="80" cy="418" r="7"/>
+        <circle cx="80" cy="454" r="7"/><circle cx="80" cy="490" r="7"/><circle cx="80" cy="526" r="7"/>
+        <circle cx="80" cy="562" r="7"/><circle cx="80" cy="598" r="7"/><circle cx="80" cy="634" r="7"/>
+      </g>
+      <text x="94" y="134">A0</text><text x="94" y="170">RSV</text><text x="94" y="206">RSV</text>
+      <text x="94" y="242">SD3</text><text x="94" y="278">SD2</text><text x="94" y="314">SD1</text>
+      <text x="94" y="350">CMD</text><text x="94" y="386">SD0</text><text x="94" y="422">CLK</text>
+      <text x="94" y="458">GND</text><text x="94" y="494">3V3</text><text x="94" y="530">EN</text>
+      <text x="94" y="566">RST</text><text x="94" y="602">GND</text><text x="94" y="638">Vin</text>
+    </g>
+
+    <!-- right pin column (labels: pin name + GPIO) -->
+    <g font-size="12" fill="#e2e8f0" text-anchor="end">
+      <g fill="#cbd5e1" stroke="#475569">
+        <circle cx="360" cy="130" r="7"/><circle cx="360" cy="166" r="7"/><circle cx="360" cy="202" r="7"/>
+        <circle cx="360" cy="238" r="7"/><circle cx="360" cy="274" r="7"/><circle cx="360" cy="310" r="7"/>
+        <circle cx="360" cy="346" r="7"/><circle cx="360" cy="382" r="7"/><circle cx="360" cy="418" r="7"/>
+        <circle cx="360" cy="454" r="7"/><circle cx="360" cy="490" r="7"/><circle cx="360" cy="526" r="7"/>
+        <circle cx="360" cy="562" r="7"/><circle cx="360" cy="598" r="7"/><circle cx="360" cy="634" r="7"/>
+      </g>
+      <text x="346" y="134">D0</text>
+      <text x="346" y="170">D1</text>
+      <text x="346" y="206" font-weight="bold" fill="#fdba74">D2 (GPIO4)</text>
+      <text x="346" y="242">D3</text>
+      <text x="346" y="278">D4 (LED)</text>
+      <text x="346" y="314" font-weight="bold" fill="#fca5a5">3V3</text>
+      <text x="346" y="350" font-weight="bold" fill="#ffffff">GND</text>
+      <text x="346" y="386" font-weight="bold" fill="#86efac">D5 (GPIO14)</text>
+      <text x="346" y="422" font-weight="bold" fill="#f0abfc">D6 (GPIO12)</text>
+      <text x="346" y="458" font-weight="bold" fill="#93c5fd">D7 (GPIO13)</text>
+      <text x="346" y="494" font-weight="bold" fill="#fde047">D8 (GPIO15)</text>
+      <text x="346" y="530">RX</text>
+      <text x="346" y="566">TX</text>
+      <text x="346" y="602">GND</text>
+      <text x="346" y="638">3V3</text>
+    </g>
+  </g>
+
+  <!-- ============ nRF24L01+ (rotated 180°: header left, antenna right) ============ -->
+  <g id="nrf24">
+    <rect x="620" y="255" width="300" height="190" rx="6" fill="#111827" stroke="#000" stroke-width="2"/>
+    <!-- PCB antenna -->
+    <path d="M905 270 v150 M905 420 h-18 v-130 h-14 v130 h-14 v-130 h-14 v130" fill="none" stroke="#d4a017" stroke-width="4"/>
+    <!-- crystal + chip -->
+    <rect x="745" y="270" width="70" height="26" rx="12" fill="#d1d5db" stroke="#6b7280"/>
+    <text x="780" y="288" text-anchor="middle" font-size="10" fill="#374151">16.000</text>
+    <rect x="745" y="320" width="56" height="56" fill="#1f2937" stroke="#4b5563"/>
+    <text x="773" y="352" text-anchor="middle" font-size="9" fill="#9ca3af">nRF24L01+</text>
+    <text x="780" y="432" text-anchor="middle" font-size="14" font-weight="bold" fill="#e5e7eb">nRF24L01+</text>
+    <!-- header outline -->
+    <rect x="636" y="290" width="64" height="134" fill="none" stroke="#9ca3af" stroke-dasharray="3 3"/>
+    <!-- pins: left col GND CE SCK MISO, right col VCC CSN MOSI IRQ -->
+    <g fill="#e5e7eb" stroke="#6b7280">
+      <rect x="643" y="298" width="14" height="14"/>
+      <circle cx="650" cy="340" r="7"/><circle cx="650" cy="375" r="7"/><circle cx="650" cy="410" r="7"/>
+      <circle cx="685" cy="305" r="7"/><circle cx="685" cy="340" r="7"/><circle cx="685" cy="375" r="7"/><circle cx="685" cy="410" r="7"/>
+    </g>
+    <!-- pin name table on the module -->
+    <g font-size="11" fill="#e5e7eb">
+      <text x="706" y="309">GND · VCC</text>
+      <text x="706" y="344">CE · CSN</text>
+      <text x="706" y="379">SCK · MOSI</text>
+      <text x="706" y="414">MISO · IRQ</text>
+    </g>
+  </g>
+
+  <!-- ============ Wires (halo first, then colour) ============ -->
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <g stroke="#ffffff" stroke-width="9">
+      <polyline points="360,310 560,310 560,287 685,287 685,305"/>
+      <polyline points="360,346 540,346 540,305 650,305"/>
+      <polyline points="360,202 590,202 590,340 650,340"/>
+      <polyline points="360,490 440,490 440,322 685,322 685,340"/>
+      <polyline points="360,454 470,454 470,357 685,357 685,375"/>
+      <polyline points="360,382 500,382 500,375 650,375"/>
+      <polyline points="360,418 520,418 520,410 650,410"/>
+    </g>
+    <g stroke-width="4.5">
+      <polyline stroke="#dc2626" points="360,310 560,310 560,287 685,287 685,305"/>
+      <polyline stroke="#111111" points="360,346 540,346 540,305 650,305"/>
+      <polyline stroke="#f97316" points="360,202 590,202 590,340 650,340"/>
+      <polyline stroke="#eab308" points="360,490 440,490 440,322 685,322 685,340"/>
+      <polyline stroke="#2563eb" points="360,454 470,454 470,357 685,357 685,375"/>
+      <polyline stroke="#16a34a" points="360,382 500,382 500,375 650,375"/>
+      <polyline stroke="#a21caf" points="360,418 520,418 520,410 650,410"/>
+    </g>
+  </g>
+  <!-- wire end dots -->
+  <g>
+    <circle cx="685" cy="305" r="4" fill="#dc2626"/><circle cx="650" cy="305" r="4" fill="#111"/>
+    <circle cx="650" cy="340" r="4" fill="#f97316"/><circle cx="685" cy="340" r="4" fill="#eab308"/>
+    <circle cx="685" cy="375" r="4" fill="#2563eb"/><circle cx="650" cy="375" r="4" fill="#16a34a"/>
+    <circle cx="650" cy="410" r="4" fill="#a21caf"/>
+  </g>
+
+  <!-- ============ Capacitor C1 across VCC/GND, right on the header ============ -->
+  <g id="capacitor">
+    <!-- legs -->
+    <polyline points="655,190 655,240 650,240 650,298" fill="none" stroke="#6b7280" stroke-width="3"/>
+    <polyline points="680,190 680,240 685,240 685,298" fill="none" stroke="#6b7280" stroke-width="3"/>
+    <!-- body (electrolytic, stripe marks minus) -->
+    <rect x="640" y="120" width="56" height="74" rx="10" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="2"/>
+    <rect x="640" y="120" width="16" height="74" rx="6" fill="#cbd5e1"/>
+    <text x="648" y="163" text-anchor="middle" font-size="16" font-weight="bold" fill="#1e293b">−</text>
+    <text x="680" y="152" text-anchor="middle" font-size="11" fill="#ffffff">47µF</text>
+    <text x="680" y="168" text-anchor="middle" font-size="11" fill="#ffffff">16V</text>
+    <text x="646" y="222" text-anchor="end" font-size="13" font-weight="bold" fill="#111">− GND</text>
+    <text x="690" y="222" font-size="13" font-weight="bold" fill="#dc2626">+ VCC</text>
+    <text x="706" y="128" font-size="15" font-weight="bold" fill="#1e293b">C1 (to add)</text>
+    <text x="706" y="148" font-size="12" fill="#334155">10–100 µF electrolytic, ≥ 6.3 V</text>
+    <text x="706" y="166" font-size="12" fill="#334155">solder straight onto the VCC/GND pins</text>
+    <text x="706" y="184" font-size="12" fill="#334155">stripe (−) to GND, long leg (+) to VCC</text>
+    <text x="706" y="202" font-size="12" fill="#334155">optional: 100 nF ceramic in parallel</text>
+  </g>
+
+  <!-- ============ Legend ============ -->
+  <g id="legend" font-size="13" fill="#1e293b">
+    <text x="400" y="510" font-size="15" font-weight="bold">Connections</text>
+    <g stroke-width="5">
+      <line x1="400" y1="532" x2="430" y2="532" stroke="#dc2626"/>
+      <line x1="400" y1="556" x2="430" y2="556" stroke="#111111"/>
+      <line x1="400" y1="580" x2="430" y2="580" stroke="#f97316"/>
+      <line x1="400" y1="604" x2="430" y2="604" stroke="#eab308"/>
+      <line x1="400" y1="628" x2="430" y2="628" stroke="#16a34a"/>
+      <line x1="400" y1="652" x2="430" y2="652" stroke="#2563eb"/>
+      <line x1="400" y1="676" x2="430" y2="676" stroke="#a21caf"/>
+    </g>
+    <text x="440" y="537">3V3 → VCC</text>
+    <text x="440" y="561">GND → GND</text>
+    <text x="440" y="585">D2 / GPIO4 → CE</text>
+    <text x="440" y="609">D8 / GPIO15 → CSN</text>
+    <text x="440" y="633">D5 / GPIO14 → SCK</text>
+    <text x="440" y="657">D7 / GPIO13 → MOSI</text>
+    <text x="440" y="681">D6 / GPIO12 → MISO</text>
+    <text x="440" y="705" fill="#64748b">IRQ not connected</text>
+
+    <text x="640" y="510" font-size="15" font-weight="bold">Power notes</text>
+    <text x="640" y="535">• nRF24 runs on 3.3 V only, never 5 V.</text>
+    <text x="640" y="557">• Power the NodeMCU from a good 5 V,</text>
+    <text x="652" y="577">≥ 1 A supply with a short USB cable.</text>
+    <text x="640" y="599">• Without C1 the radio can reset when WiFi</text>
+    <text x="652" y="619">or the radio transmits (seen at boot).</text>
+    <text x="640" y="641">• Web UI settings: CE pin 4, CSN pin 15,</text>
+    <text x="652" y="661">radio type nRF24.</text>
+  </g>
+
+  <text x="500" y="780" text-anchor="middle" font-size="11" fill="#94a3b8">Pin layouts from the MySensors.org NodeMCU and nRF24L01+ pinout images; drawing made for this fork.</text>
+</svg>
