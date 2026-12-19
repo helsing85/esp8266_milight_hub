@@ -8,6 +8,99 @@ This project is a replacement for the wifi gateway.
 
 [This guide](http://blog.christophermullins.com/2017/02/11/milight-wifi-gateway-emulator-on-an-esp8266/) on my blog details setting one of these up.
 
+## My setup (helsing fork)
+
+Notes for my own hub, so I don't forget how it's put together. Work happens on
+the `dev/1.13.1` branch, which is based on upstream `1.13.1` (tag `1.13.1-beta2`).
+
+### Hardware
+
+* **Board:** NodeMCU v2 (ESP8266EX, 4 MB flash). PlatformIO environment: `nodemcuv2`.
+* **Radio:** nRF24L01+, wired with the default pins from the table in [Wiring Guide](#wiring-guide):
+
+  NodeMCU pin | GPIO | nRF24L01+
+  ----------- | ---- | ---------
+  3V3         | –    | VCC
+  GND         | –    | GND
+  D2          | 4    | CE
+  D8          | 15   | CSN
+  D5          | 14   | SCK
+  D7          | 13   | MOSI
+  D6          | 12   | MISO
+
+* **LED:** built-in LED on GPIO 2 (D4), inverted, so the LED pin setting is `-2`.
+* **To do:** solder a 10–100 µF capacitor directly across the nRF24 VCC and GND
+  pins. The 3.3 V pin of the NodeMCU sags during transmit bursts, and that can
+  reset the radio.
+* **Lights:** `rgbw` bulbs (FUT096 remote type), device ID `0x0FDC`, groups 1, 2 and 4.
+
+### Settings I use
+
+Settings → Hardware: radio type `nRF24`, CE pin `4`, CSN pin `15`.
+
+Settings → Radio (changed from the defaults to reduce supply load on the radio):
+
+* RF24 power level: `HIGH` (default `MAX`)
+* Packet repeats: `20` (default `50`)
+* Packet repeat throttle sensitivity: `100` (default `0`, off)
+* Everything else at defaults: throttle threshold `200`, repeat minimum `3`,
+  repeats per loop `10`, channels `LOW`/`MID`/`HIGH`, listen channel `LOW`,
+  listen repeats `3`.
+* Ignored listen protocols: `FUT089`, `FUT020`.
+
+A full settings backup is in `backups/` (that folder is local only, excluded from git).
+
+### Build and upload with the PlatformIO VS Code extension
+
+1. Plug the NodeMCU in over USB. It shows up as `/dev/ttyUSB0`, and my user must be in
+   the `dialout` group.
+2. Open this folder in VS Code and click the PlatformIO (ant) icon in the left sidebar.
+3. Under **Project Tasks → nodemcuv2 → General**:
+   * **Build**: compiles the firmware into `.pio/build/nodemcuv2/firmware.bin`.
+   * **Upload**: builds if needed, then writes the firmware to the board. Settings are kept.
+   * **Upload and Monitor**: the same, then opens the serial log (9600 baud). Close the
+     monitor before using esptool by hand, because it keeps the port busy.
+4. **Never use Platform → Upload Filesystem Image.** It overwrites the board's filesystem,
+   which holds all settings, aliases and light states. If it ever happens, restore the
+   settings backup from `backups/` in the web UI (Settings → System → Backups).
+5. After uploading, check `http://<hub-ip>/about` (or Settings → System in the web UI)
+   for the version and the radio health counters.
+
+Build notes:
+
+* Every build first rebuilds the web UI (`web2/`, needs `npm`) and regenerates
+  `dist/*.gz.h` and `web2/dist/versions/`. On this machine the output is identical
+  each time, so `git status` stays clean unless the web UI source changed. When it
+  did change, commit the regenerated files in a separate commit.
+* The firmware version comes from `git describe`, so it's set with an annotated tag:
+
+  ```
+  git tag -a 1.13.4-helsing -m "what changed"
+  git push origin 1.13.4-helsing
+  ```
+
+  Commits after a tag show up as e.g. `1.13.3-helsing-2-gabc1234`.
+
+To go back to the official upstream firmware (copy kept in `backups/`):
+
+```
+~/.platformio/penv/bin/python ~/.platformio/packages/tool-esptoolpy/esptool.py \
+  --chip esp8266 --port /dev/ttyUSB0 --baud 460800 \
+  write_flash 0x0 backups/esp8266_milight_hub_nodemcuv2-1.13.1-beta2.bin
+```
+
+### What this fork changes
+
+* nRF24 health check: every 5 s and before each command the hub reads back the
+  radio's configuration and re-initializes it if the module reset. Counters are in
+  `/about` → `radio_health` and on Settings → System → Radio Health.
+* The RF24 power level setting is actually applied at boot (upstream set it before
+  SPI was initialized, so the radio always ran at `MAX`).
+* Settings → System shows all `/about` data (uptime, stack, filesystem, MQTT, queue).
+* Dashboard panels stack on phones.
+* The web UI loads its files from the hub before the CDN, so UI changes in this fork
+  are actually shown.
+
 ## Features
 
 * Fully-featured Web UI
