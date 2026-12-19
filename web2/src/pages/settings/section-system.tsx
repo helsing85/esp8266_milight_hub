@@ -358,64 +358,208 @@ const FirmwareSection: React.FC<{
   );
 };
 
+// Fields /about returns that aren't (yet) part of the OpenAPI schema. The API
+// client passes unknown fields through, so they're available at runtime.
+interface RadioHealthRead {
+  chip_connected?: boolean;
+  data_rate?: number;
+  crc?: number;
+  pa?: number;
+}
+
+interface RadioHealth {
+  checks?: number;
+  problems?: number;
+  reinit_failures?: number;
+  last_problem?: string;
+  last_problem_ago_s?: number;
+  chip_unresponsive?: number;
+  config_lost?: number;
+  tx_timeouts?: number;
+  last_problem_read?: RadioHealthRead;
+}
+
+interface ExtraAboutFields {
+  free_stack?: number;
+  flash_used?: number;
+  flash_total?: number;
+  flash_pct_free?: number;
+  uptime_s?: number;
+  radio_health?: RadioHealth;
+}
+
+const formatDuration = (totalSeconds: number): string => {
+  const days = Math.floor(totalSeconds / 86400);
+  const hours = Math.floor((totalSeconds % 86400) / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = Math.floor(totalSeconds % 60);
+
+  const parts: string[] = [];
+  if (days > 0) parts.push(`${days}d`);
+  if (days > 0 || hours > 0) parts.push(`${hours}h`);
+  if (days > 0 || hours > 0 || minutes > 0) parts.push(`${minutes}m`);
+  parts.push(`${seconds}s`);
+  return parts.join(" ");
+};
+
+const DATA_RATES = ["1 Mbps", "2 Mbps", "250 kbps"];
+const CRC_LENGTHS = ["off", "8 bit", "16 bit"];
+const PA_LEVELS = ["MIN", "LOW", "HIGH", "MAX"];
+
+const describeIndex = (labels: string[], value?: number): string =>
+  value === undefined || value === 255
+    ? "not read"
+    : labels[value] ?? `unknown (${value})`;
+
+const InfoRow: React.FC<{ label: string; children: React.ReactNode }> = ({
+  label,
+  children,
+}) => (
+  <div className="flex flex-col sm:flex-row">
+    <strong className="sm:w-48 shrink-0">{label}:</strong>
+    <span className="break-all">{children}</span>
+  </div>
+);
+
+const InfoSkeleton: React.FC = () => (
+  <div className="space-y-2">
+    <Skeleton className="h-4 w-[200px]" />
+    <Skeleton className="h-4 w-[150px]" />
+    <Skeleton className="h-4 w-[180px]" />
+    <Skeleton className="h-4 w-[160px]" />
+  </div>
+);
+
 const SystemInfoSection: React.FC<{
   systemInfo: SystemInfo | null;
   isLoading: boolean;
 }> = ({ systemInfo, isLoading }) => {
   if (isLoading) {
+    return <InfoSkeleton />;
+  }
+
+  if (!systemInfo) {
+    return <> </>;
+  }
+
+  const extra = systemInfo as SystemInfo & ExtraAboutFields;
+
+  return (
+    <div className="space-y-2">
+      <InfoRow label="Firmware">{systemInfo.firmware}</InfoRow>
+      <InfoRow label="Version">{systemInfo.version}</InfoRow>
+      <InfoRow label="Variant">{systemInfo.variant}</InfoRow>
+      <InfoRow label="Arduino Version">{systemInfo.arduino_version}</InfoRow>
+      <InfoRow label="IP Address">{systemInfo.ip_address}</InfoRow>
+      {extra.uptime_s !== undefined && (
+        <InfoRow label="Uptime">{formatDuration(extra.uptime_s)}</InfoRow>
+      )}
+      <InfoRow label="Last Reset Reason">{systemInfo.reset_reason}</InfoRow>
+      <InfoRow label="Free Heap">{systemInfo.free_heap} bytes</InfoRow>
+      {extra.free_stack !== undefined && (
+        <InfoRow label="Free Stack">{extra.free_stack} bytes</InfoRow>
+      )}
+      {extra.flash_total !== undefined && (
+        <InfoRow label="Filesystem">
+          {extra.flash_used} / {extra.flash_total} bytes used
+          {extra.flash_pct_free !== undefined &&
+            ` (${extra.flash_pct_free}% free)`}
+        </InfoRow>
+      )}
+      <InfoRow label="MQTT">
+        {systemInfo.mqtt?.configured === false
+          ? "Not configured"
+          : systemInfo.mqtt?.status ?? "Unknown"}
+      </InfoRow>
+      <InfoRow label="Packet Queue">
+        {systemInfo.queue_stats?.length ?? 0} queued,{" "}
+        {systemInfo.queue_stats?.dropped_packets ?? 0} dropped
+      </InfoRow>
+    </div>
+  );
+};
+
+const RadioHealthSection: React.FC<{
+  systemInfo: SystemInfo | null;
+  isLoading: boolean;
+}> = ({ systemInfo, isLoading }) => {
+  if (isLoading) {
+    return <InfoSkeleton />;
+  }
+
+  const health = (systemInfo as (SystemInfo & ExtraAboutFields) | null)
+    ?.radio_health;
+
+  if (!health) {
     return (
-      <div className="space-y-2">
-        <Skeleton className="h-4 w-[200px]" />
-        <Skeleton className="h-4 w-[150px]" />
-        <Skeleton className="h-4 w-[180px]" />
-        <Skeleton className="h-4 w-[160px]" />
-      </div>
+      <p className="text-sm text-muted-foreground">
+        This firmware doesn't report radio health.
+      </p>
     );
   }
 
-  return systemInfo ? (
+  const problems = health.problems ?? 0;
+  const read = health.last_problem_read;
+
+  return (
     <div className="space-y-2">
-      <div className="flex">
-        <strong className="w-40">Firmware:</strong> {systemInfo?.firmware}
-      </div>
-      <div className="flex">
-        <strong className="w-40">Version:</strong> {systemInfo?.version}
-      </div>
-      <div className="flex">
-        <strong className="w-40">IP Address:</strong> {systemInfo?.ip_address}
-      </div>
-      <div className="flex">
-        <strong className="w-40">Variant:</strong> {systemInfo?.variant}
-      </div>
-      <div className="flex">
-        <strong className="w-40">Free Heap:</strong> {systemInfo?.free_heap}{" "}
-        bytes
-      </div>
-      <div className="flex">
-        <strong className="w-40">Arduino Version:</strong>{" "}
-        {systemInfo?.arduino_version}
-      </div>
-      <div className="flex">
-        <strong className="w-40">Last Reset Reason:</strong>{" "}
-        {systemInfo?.reset_reason}
-      </div>
-      <div className="flex">
-        <strong className="w-40">Dropped Packets:</strong>{" "}
-        {systemInfo?.queue_stats?.dropped_packets}
-      </div>
+      <p className="text-sm text-muted-foreground">
+        The hub checks every few seconds that the radio still has the
+        configuration it was given, and re-initializes it if not. Counters
+        reset on reboot or when settings are saved.
+      </p>
+      <InfoRow label="Checks">{health.checks ?? 0}</InfoRow>
+      <InfoRow label="Problems found">
+        {problems}
+        {problems > 0 &&
+          ` (config lost: ${health.config_lost ?? 0}, chip unresponsive: ${
+            health.chip_unresponsive ?? 0
+          }, TX timeouts: ${health.tx_timeouts ?? 0})`}
+      </InfoRow>
+      <InfoRow label="Failed re-inits">{health.reinit_failures ?? 0}</InfoRow>
+      {problems > 0 && (
+        <>
+          <InfoRow label="Last problem">
+            {health.last_problem}
+            {health.last_problem_ago_s !== undefined &&
+              `, ${formatDuration(health.last_problem_ago_s)} ago`}
+          </InfoRow>
+          {read && (
+            <InfoRow label="Radio read back">
+              {read.chip_connected
+                ? `${describeIndex(DATA_RATES, read.data_rate)}, CRC/auto-ack ${describeIndex(
+                    CRC_LENGTHS,
+                    read.crc
+                  )}, PA ${describeIndex(PA_LEVELS, read.pa)}`
+                : "chip not responding"}
+            </InfoRow>
+          )}
+        </>
+      )}
     </div>
-  ) : (
-    <> </>
   );
 };
 
 export const SystemSettings: React.FC<NavChildProps<"system">> = () => {
-  const { about, isLoadingAbout } = useSettings();
+  const { about, isLoadingAbout, reloadAbout } = useSettings();
 
   return (
     <FieldSections>
       <FieldSection title="🖥️ System Information" fields={[]}>
         <SystemInfoSection systemInfo={about} isLoading={isLoadingAbout} />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="mt-4"
+          onClick={reloadAbout}
+          disabled={isLoadingAbout}
+        >
+          Refresh
+        </Button>
+      </FieldSection>
+      <FieldSection title="📡 Radio Health" fields={[]}>
+        <RadioHealthSection systemInfo={about} isLoading={isLoadingAbout} />
       </FieldSection>
       <FieldSection title="🔧 Firmware" fields={[]}>
         <FirmwareSection
